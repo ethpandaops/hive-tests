@@ -24,8 +24,8 @@ class ImageTagTests(unittest.TestCase):
 
     def test_devnet_pin_selects_the_release(self) -> None:
         self.assertEqual(
-            image_tag("tests-heze-devnet", "tests-heze-devnet@v2.0.0", pinned=True),
-            "heze-devnet-v2.0.0",
+            image_tag("tests-hegota-devnet", "tests-hegota-devnet@v0.0.0", pinned=True),
+            "hegota-devnet-v0.0.0",
         )
 
     def test_other_series_have_no_images(self) -> None:

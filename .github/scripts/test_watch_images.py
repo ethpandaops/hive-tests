@@ -54,16 +54,16 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(watch_images.join_list(names), '"besu","reth"')
 
     def test_reads_what_a_dashboard_runs_by_default(self) -> None:
-        workflow = yaml.safe_load((watch_images.WORKFLOWS / "hive-heze.yaml").read_text())
-        settings = watch_images.settings("hive-heze.yaml", workflow)
-        self.assertEqual(settings["prefix"], "tests-heze-devnet")
-        self.assertEqual(settings["devnet"], "heze-devnet-{major}")
-        self.assertEqual(settings["client_file"], "heze.yaml")
+        workflow = yaml.safe_load((watch_images.WORKFLOWS / "hive-hegota.yaml").read_text())
+        settings = watch_images.settings("hive-hegota.yaml", workflow)
+        self.assertEqual(settings["prefix"], "tests-hegota-devnet")
+        self.assertEqual(settings["devnet"], "hegota-devnet-{major}")
+        self.assertEqual(settings["client_file"], "hegota.yaml")
         self.assertIn("besu", settings["clients"])
         self.assertIn("ethereum/eels/consume-engine", settings["simulators"])
         self.assertFalse(settings["quick"])
-        quick = yaml.safe_load((watch_images.WORKFLOWS / "hive-heze-quick.yaml").read_text())
-        self.assertTrue(watch_images.settings("hive-heze-quick.yaml", quick)["quick"])
+        quick = yaml.safe_load((watch_images.WORKFLOWS / "hive-hegota-quick.yaml").read_text())
+        self.assertTrue(watch_images.settings("hive-hegota-quick.yaml", quick)["quick"])
 
     def test_reads_what_an_eels_wrapper_runs_through_mainnet(self) -> None:
         mainnet = yaml.safe_load((watch_images.WORKFLOWS / "mainnet.yaml").read_text())
@@ -148,7 +148,7 @@ class WorkflowTests(unittest.TestCase):
             scheduled = "schedule" in yaml.safe_load(path.read_text())[True]
             with self.subTest(workflow=path.name):
                 self.assertNotEqual(path.name in watched, scheduled)
-        self.assertIn("hive-heze-quick.yaml", watched)
+        self.assertIn("hive-hegota-quick.yaml", watched)
         for name, settings in watched.items():
             with self.subTest(workflow=name):
                 self.assertTrue((watch_images.CONFIG_DIR / settings["client_file"]).is_file())
@@ -156,16 +156,16 @@ class WorkflowTests(unittest.TestCase):
 
 class ImageTests(unittest.TestCase):
     def test_reads_the_rendered_client_file(self) -> None:
-        path = watch_images.CONFIG_DIR / "heze.yaml"
+        path = watch_images.CONFIG_DIR / "hegota.yaml"
         entries = render_client_config.load(
-            str(path), path.read_text(), {"DEVNET": "heze-devnet-3", "EELS_IMAGE_TAG": "heze-devnet-3"}
+            str(path), path.read_text(), {"DEVNET": "hegota-devnet-0", "EELS_IMAGE_TAG": "hegota-devnet-0"}
         )
         images = watch_images.image_refs(entries, ["besu"], ["ethereum/eels/consume-engine"])
         self.assertEqual(
             images,
             {
-                "client:besu": f"{HUB}/besu:heze-devnet-3-linux-amd64",
-                "simulator:ethereum/eels/consume-engine": f"{GHCR}/consume-engine:heze-devnet-3",
+                "client:besu": f"{HUB}/besu:hegota-devnet-0-linux-amd64",
+                "simulator:ethereum/eels/consume-engine": f"{GHCR}/consume-engine:hegota-devnet-0",
             },
         )
 
@@ -181,7 +181,7 @@ class ImageTests(unittest.TestCase):
             return {"config": {"Labels": {f"org.ethereum.eest.{k.replace('_', '-')}": v for k, v in labels.items()}}}
 
         self.assertEqual(watch_images.eels_release(config(fixtures_release="tests@v21.0.1")), "tests@v21.0.1")
-        self.assertEqual(watch_images.eels_release(config(tests_release="tests-heze-devnet@v3.0.0")), "tests-heze-devnet@v3.0.0")
+        self.assertEqual(watch_images.eels_release(config(tests_release="tests-hegota-devnet@v0.0.0")), "tests-hegota-devnet@v0.0.0")
         self.assertIsNone(watch_images.eels_release(config()))
         self.assertIsNone(watch_images.eels_release({"config": {"Labels": None}}))
 
