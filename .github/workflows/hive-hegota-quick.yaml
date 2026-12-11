@@ -1,8 +1,8 @@
-name: Hive - Heze
+name: Hive - Hegota Quick
 # The workflow name alone does not tell dispatched runs apart, so the run
 # title names the clients and simulators (and the fixtures tag when pinned).
 run-name: >-
-  Hive - Heze: ${{ join(fromJSON(format('[{0}]', inputs.client)), ', ') || 'default clients' }} with
+  Hive - Hegota Quick: ${{ join(fromJSON(format('[{0}]', inputs.client)), ', ') || 'default clients' }} with
   ${{ join(fromJSON(format('[{0}]', inputs.simulator)), ', ') || 'default simulators' }}${{ inputs.fixtures_tag && format(' ({0})', inputs.fixtures_tag) || '' }}
 on:
   workflow_dispatch:
@@ -11,15 +11,15 @@ on:
         type: string
         default: ""
         description: >-
-          Pin a fixtures release tag e.g. tests-heze-devnet@v2.0.1 to
+          Pin a fixtures release tag e.g. tests-hegota-devnet@v0.0.0 to
           run that release's EELS simulator image. Empty follows the
-          heze-devnet-N image of the greatest published
-          tests-heze-devnet tag. The client branches
-          (heze-devnet-N) follow the tag's major version.
+          hegota-devnet-N image of the greatest published
+          tests-hegota-devnet tag. The client branches
+          (hegota-devnet-N) follow the tag's major version.
       client:
         type: string
-        default: '"besu","erigon","ethrex","go-ethereum","nethermind","nimbus-el","reth"'
-        description: Comma-separated list of clients to test .e.g besu, erigon, ethrex, go-ethereum, nethermind, nimbus-el, reth
+        default: '"besu","erigon","go-ethereum","nethermind","nimbus-el","ethrex","reth"'
+        description: Comma-separated list of clients to test .e.g besu, erigon, go-ethereum, nethermind, nimbus-el, ethrex, reth
       simulator:
         type: string
         default: >-
@@ -36,15 +36,15 @@ on:
         description: GitHub repository and tag for hive (repo@tag)
       client_file:
         type: choice
-        default: heze.yaml
+        default: hegota.yaml
         description: >-
           Client file under .github/configs/hive/ defining how each client
           is built. The default uses the prebuilt ethpandaops images of the
-          heze-devnet-N branch; heze-git.yaml builds every client from source
+          hegota-devnet-N branch; hegota-git.yaml builds every client from source
           from that branch instead.
         options:
-          - heze.yaml
-          - heze-git.yaml
+          - hegota.yaml
+          - hegota-git.yaml
       client_config:
         type: string
         default: ""
@@ -64,8 +64,8 @@ env:
   GOPROXY: "${{ vars.GOPROXY }}"
   # Hive action environment variables
   S3_BUCKET: hive-results
-  S3_PATH: heze
-  S3_PUBLIC_URL: https://hive.ethpandaops.io/#/test/heze/
+  S3_PATH: hegota-quick
+  S3_PUBLIC_URL: https://hive.ethpandaops.io/#/test/hegota-quick/
   INSTALL_RCLONE_VERSION: v1.68.2
   # rclone reads its flags from RCLONE_* variables, so these reach the
   # action's upload. consume-engine and consume-rlp write one client log per
@@ -80,25 +80,25 @@ env:
   # Flags used for the ethereum/eels/consume-engine simulator
   EELS_ENGINE_FLAGS: >-
     --sim.parallelism=6
-    --sim.limit='.*fork_(AmsterdamToBogotaAtTime15k|Bogota).*'
+    --sim.limit='.*(7851|8141|8151|8483|fork_AmsterdamToBogotaAtTime15k).*'
     --sim.limit.exact=false
     --sim.loglevel=3
   # Flags used for the ethereum/eels/consume-enginex simulator
   EELS_ENGINEX_FLAGS: >-
     --sim.parallelism=6
-    --sim.limit='.*fork_(AmsterdamToBogotaAtTime15k|Bogota).*'
+    --sim.limit='.*(7851|8141|8151|8483|fork_AmsterdamToBogotaAtTime15k).*'
     --sim.limit.exact=false
     --sim.loglevel=3
   # Flags used for the ethereum/eels/consume-rlp simulator
   EELS_RLP_FLAGS: >-
     --sim.parallelism=6
-    --sim.limit='.*fork_(AmsterdamToBogotaAtTime15k|Bogota).*'
+    --sim.limit='.*(7851|8141|8151|8483|fork_AmsterdamToBogotaAtTime15k).*'
     --sim.limit.exact=false
     --sim.loglevel=3
   # Flags used for the ethereum/eels/consume-wirex simulator
   EELS_WIREX_FLAGS: >-
     --sim.parallelism=6
-    --sim.limit='.*fork_(AmsterdamToBogotaAtTime15k|Bogota).*'
+    --sim.limit='.*(7851|8141|8151|8483|fork_AmsterdamToBogotaAtTime15k).*'
     --sim.limit.exact=false
     --sim.loglevel=3
   # Flags used for reth with the ethereum/eels/consume-wirex simulator, in
@@ -108,7 +108,7 @@ env:
   # --sim.limit as a Python regex.
   RETH_WIREX_FLAGS: >-
     --sim.parallelism=6
-    --sim.limit='^(?!.*test_bad_v_r_s\[).*fork_(AmsterdamToBogotaAtTime15k|Bogota).*'
+    --sim.limit='^(?!.*test_bad_v_r_s\[).*(7851|8141|8151|8483|fork_AmsterdamToBogotaAtTime15k).*'
     --sim.limit.exact=false
     --sim.loglevel=3
   # Flags used for go-ethereum, reth and ethrex with the
@@ -147,13 +147,13 @@ jobs:
           FIXTURES_TAG: ${{ inputs.fixtures_tag }}
         run: |
           python3 .github/scripts/resolve_fixtures_release.py \
-            --prefix tests-heze-devnet \
-            --devnet-name 'heze-devnet-{major}'
+            --prefix tests-hegota-devnet \
+            --devnet-name 'hegota-devnet-{major}'
       - name: Render client config
         id: client_config
         env:
           HIVE_VERSION: ${{ inputs.hive_version || 'ethereum/hive@master' }}
-          CLIENT_FILE: ${{ inputs.client_file || 'heze.yaml' }}
+          CLIENT_FILE: ${{ inputs.client_file || 'hegota.yaml' }}
           CLIENT_CONFIG: ${{ inputs.client_config }}
           DEVNET: ${{ steps.fixtures.outputs.devnet }}
           EELS_IMAGE_TAG: ${{ steps.fixtures.outputs.image_tag }}
@@ -168,12 +168,12 @@ jobs:
       - name: Select the clients to run
         id: clients
         env:
-          CLIENTS: ${{ inputs.client || '"besu","erigon","ethrex","go-ethereum","nethermind","nimbus-el","reth"' }}
+          CLIENTS: ${{ inputs.client || '"besu","erigon","go-ethereum","nethermind","nimbus-el","ethrex","reth"' }}
           CLIENT_CONFIG: ${{ steps.client_config.outputs.client_config }}
         run: uv run --script .github/scripts/select_clients.py
 
   test:
-    timeout-minutes: 4320
+    timeout-minutes: 2160
     needs: prepare
     if: needs.prepare.outputs.clients != '[]'
     env:
@@ -183,7 +183,7 @@ jobs:
     runs-on: >-
       ${{
         contains(matrix.simulator, 'ethereum/eels/consume-') && 'self-hosted-ghr-size-ccx43-x64' ||
-        contains(matrix.simulator, 'ethereum/eels/') && 'self-hosted-ghr-size-ccx33-x64' ||
+        contains(matrix.simulator, 'ethereum/eels/') && 'self-hosted-ghr-size-xl-do-x64' ||
         'ubuntu-latest'
       }}
     concurrency:

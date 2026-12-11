@@ -17,8 +17,8 @@ images = select_clients.images
 
 WORKFLOWS = Path(__file__).resolve().parents[1] / "workflows"
 HUB = "docker.ethquokkaops.io/dh/ethpandaops"
-IMAGE = {"client": "besu", "build_args": {"baseimage": f"{HUB}/besu", "tag": "heze-devnet-3"}}
-BRANCH = {"client": "reth", "dockerfile": "git", "build_args": {"github": "paradigmxyz/reth", "tag": "heze-devnet-3"}}
+IMAGE = {"client": "besu", "build_args": {"baseimage": f"{HUB}/besu", "tag": "hegota-devnet-0"}}
+BRANCH = {"client": "reth", "dockerfile": "git", "build_args": {"github": "paradigmxyz/reth", "tag": "hegota-devnet-0"}}
 
 
 def select(clients: list, entries: list, images_found=(), branches_found=()) -> tuple:
@@ -32,8 +32,8 @@ def select(clients: list, entries: list, images_found=(), branches_found=()) -> 
 
 class SourceTests(unittest.TestCase):
     def test_image_and_branch_builds(self) -> None:
-        self.assertEqual(select_clients.source(IMAGE), ("image", f"{HUB}/besu:heze-devnet-3"))
-        self.assertEqual(select_clients.source(BRANCH), ("branch", "paradigmxyz/reth", "heze-devnet-3"))
+        self.assertEqual(select_clients.source(IMAGE), ("image", f"{HUB}/besu:hegota-devnet-0"))
+        self.assertEqual(select_clients.source(BRANCH), ("branch", "paradigmxyz/reth", "hegota-devnet-0"))
 
     def test_unchecked_builds(self) -> None:
         commit = {"dockerfile": "git", "build_args": {"github": "paradigmxyz/reth", "tag": "0b46218"}}
@@ -60,7 +60,7 @@ def http_error(code: int) -> urllib.error.HTTPError:
 
 class SelectTests(unittest.TestCase):
     def test_keeps_clients_whose_image_or_branch_exists(self) -> None:
-        found = select(["besu", "reth"], [IMAGE, BRANCH], {f"{HUB}/besu:heze-devnet-3"}, {("paradigmxyz/reth", "heze-devnet-3")})
+        found = select(["besu", "reth"], [IMAGE, BRANCH], {f"{HUB}/besu:hegota-devnet-0"}, {("paradigmxyz/reth", "hegota-devnet-0")})
         self.assertEqual(found, (["besu", "reth"], [], []))
 
     def test_skips_clients_without_an_image_or_branch(self) -> None:
@@ -68,7 +68,7 @@ class SelectTests(unittest.TestCase):
         self.assertEqual((kept, unchecked), ([], []))
         self.assertEqual([name for name, _ in skipped], ["besu", "reth"])
         self.assertIn("not published", skipped[0][1])
-        self.assertIn("no branch or tag heze-devnet-3", skipped[1][1])
+        self.assertIn("no branch or tag hegota-devnet-0", skipped[1][1])
 
     def test_keeps_clients_it_cannot_check(self) -> None:
         self.assertEqual(select(["geth"], [IMAGE]), (["geth"], [], []))
