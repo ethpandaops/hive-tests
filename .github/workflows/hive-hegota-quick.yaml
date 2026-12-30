@@ -80,25 +80,25 @@ env:
   # Flags used for the ethereum/eels/consume-engine simulator
   EELS_ENGINE_FLAGS: >-
     --sim.parallelism=6
-    --sim.limit='.*(7851|8141|8151|8483|fork_(AmsterdamToBogota|AmsterdamToHeze|HezeToBogota)AtTime15k).*'
+    --sim.limit='.*(7851|8141|8151|8483|fork_AmsterdamToBogotaAtTime15k).*'
     --sim.limit.exact=false
     --sim.loglevel=3
   # Flags used for the ethereum/eels/consume-enginex simulator
   EELS_ENGINEX_FLAGS: >-
     --sim.parallelism=6
-    --sim.limit='.*(7851|8141|8151|8483|fork_(AmsterdamToBogota|AmsterdamToHeze|HezeToBogota)AtTime15k).*'
+    --sim.limit='.*(7851|8141|8151|8483|fork_AmsterdamToBogotaAtTime15k).*'
     --sim.limit.exact=false
     --sim.loglevel=3
   # Flags used for the ethereum/eels/consume-rlp simulator
   EELS_RLP_FLAGS: >-
     --sim.parallelism=6
-    --sim.limit='.*(7851|8141|8151|8483|fork_(AmsterdamToBogota|AmsterdamToHeze|HezeToBogota)AtTime15k).*'
+    --sim.limit='.*(7851|8141|8151|8483|fork_AmsterdamToBogotaAtTime15k).*'
     --sim.limit.exact=false
     --sim.loglevel=3
   # Flags used for the ethereum/eels/consume-wirex simulator
   EELS_WIREX_FLAGS: >-
     --sim.parallelism=6
-    --sim.limit='.*(7851|8141|8151|8483|fork_(AmsterdamToBogota|AmsterdamToHeze|HezeToBogota)AtTime15k).*'
+    --sim.limit='.*(7851|8141|8151|8483|fork_AmsterdamToBogotaAtTime15k).*'
     --sim.limit.exact=false
     --sim.loglevel=3
   # Flags used for reth with the ethereum/eels/consume-wirex simulator, in
@@ -108,7 +108,7 @@ env:
   # --sim.limit as a Python regex.
   RETH_WIREX_FLAGS: >-
     --sim.parallelism=6
-    --sim.limit='^(?!.*test_bad_v_r_s\[).*(7851|8141|8151|8483|fork_(AmsterdamToBogota|AmsterdamToHeze|HezeToBogota)AtTime15k).*'
+    --sim.limit='^(?!.*test_bad_v_r_s\[).*(7851|8141|8151|8483|fork_AmsterdamToBogotaAtTime15k).*'
     --sim.limit.exact=false
     --sim.loglevel=3
   # Flags used for go-ethereum, reth and ethrex with the
